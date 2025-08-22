@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Tebak Nama Orang</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: url("https://i.imgur.com/JqzAfck.jpeg") no-repeat center center fixed;
+      background-size: cover;
+      color: white;
+      overflow: hidden;
+    }
+    .game-container {
+      margin-top: 50px;
+      background: rgba(0,0,0,0.6);
+      padding: 20px;
+      border-radius: 15px;
+      display: inline-block;
+    }
+    h1 {
+      color: black; /* judul jadi hitam */
+    }
+    img {
+      width: 250px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+    }
+    button {
+      display: block;
+      margin: 5px auto;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: none;
+      background: #ff9800;
+      color: white;
+    }
+    button:hover {
+      background: #e68900;
+    }
+    #shoutout {
+      font-size: 32px;
+      font-weight: bold;
+      color: orange;
+      margin-top: 20px;
+      text-shadow:
+        0 0 5px #ff6600,
+        0 0 10px #ff3300,
+        0 0 20px #ff0000,
+        0 0 40px #ff6600;
+      animation: fire 1s infinite alternate;
+      display: none;
+    }
+    @keyframes fire {
+      0% {
+        text-shadow:
+          0 0 5px #ff6600,
+          0 0 10px #ff3300,
+          0 0 20px #ff0000,
+          0 0 40px #ff6600;
+        color: #ffcc00;
+      }
+      100% {
+        text-shadow:
+          0 0 10px #ffff00,
+          0 0 20px #ff6600,
+          0 0 30px #ff3300,
+          0 0 50px #ff0000;
+        color: #ffffff;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>🔥 Tebak Anomali WS 🔥</h1>
+  <div class="game-container">
+    <img id="personImage" src="" alt="Foto Orang">
+    <div id="options"></div>
+    <p id="result"></p>
+    <p id="shoutout">🔥 Shoutout to ya! You nailed it, bro! 🔥</p>
+  </div>
+
+  <!-- Suara tepuk tangan -->
+  <audio id="clapSound" src="https://www.fesliyanstudios.com/play-mp3/387" preload="auto"></audio>
+
+  <!-- library confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    const data = [
+      {name: "Opang", img: "https://i.imgur.com/sCJ36PI.jpeg"},
+      {name: "Ayah", img: "https://i.imgur.com/n3ZJKdS.jpeg"},
+      {name: "Toyo", img: "https://i.imgur.com/GXPMSFQ.jpeg"},
+      {name: "Cokim", img: "https://i.imgur.com/hpFD1T2.jpeg"},
+      {name: "Kaef", img: "https://i.imgur.com/84zQcgS.jpeg"},
+      {name: "Omat", img: "https://i.imgur.com/ut3zcaJ.jpeg"}
+    ];
+
+    let currentIndex = 0;
+    const imgElement = document.getElementById("personImage");
+    const optionsContainer = document.getElementById("options");
+    const resultElement = document.getElementById("result");
+    const shoutoutElement = document.getElementById("shoutout");
+    const clapSound = document.getElementById("clapSound");
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function launchConfetti() {
+      confetti({
+        particleCount: 200,
+        spread: 100,
+        origin: { y: 0.6 }
+      });
+    }
+
+    function newQuestion() {
+      if (currentIndex >= data.length) {
+        imgElement.style.display = "none";
+        optionsContainer.style.display = "none";
+        resultElement.textContent = "";
+        shoutoutElement.style.display = "block";
+        launchConfetti();
+        clapSound.play(); // mainkan suara tepuk tangan
+        return;
+      }
+
+      resultElement.textContent = "";
+      shoutoutElement.style.display = "none";
+
+      const currentPerson = data[currentIndex];
+      imgElement.src = currentPerson.img;
+
+      let options = shuffle([...data]).slice(0, 4);
+      if (!options.includes(currentPerson)) {
+        options[Math.floor(Math.random() * options.length)] = currentPerson;
+      }
+      options = shuffle(options);
+
+      optionsContainer.innerHTML = "";
+      options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.textContent = option.name;
+        btn.onclick = () => {
+          if (option.name === currentPerson.name) {
+            resultElement.textContent = "✅ Benar! Itu " + option.name;
+            currentIndex++;
+            setTimeout(newQuestion, 1500);
+          } else {
+            resultElement.textContent = "❌ Salah, coba lagi!";
+          }
+        };
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    newQuestion();
+  </script>
+</body>
+</html>
